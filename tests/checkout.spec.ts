@@ -2,10 +2,15 @@ import { test, expect, STANDARD_USER_STATE } from './fixtures';
 import customers from '../test-data/customers.json';
 
 test.describe('Checkout', { tag: '@checkout' }, () => {
-  // Start every test already logged in: reuse the browser state saved by tests/auth.setup.ts
+  // Start every test already logged in: reuse the browser state saved by 
+  // tests/auth.setup.ts, A context only starts logged in if you load the file
+  // that's why when you use login spec is not already logged in as it is not using
+  // that storateState
   test.use({ storageState: STANDARD_USER_STATE });
 
   test.beforeEach(async ({ inventoryPage }) => {
+    // the goto() methond is inheritd from base class
+    // resolved against `baseURL` in playwright.config.ts
     await inventoryPage.goto();
   });
 
@@ -19,6 +24,7 @@ test.describe('Checkout', { tag: '@checkout' }, () => {
 
     await test.step('check out and finish the order', async () => {
       await cartPage.checkout();
+      // send information from ../test-data/customers.json
       await checkoutPage.fillCustomerInfo(customers.ada);
       await checkoutPage.finish();
     });
@@ -39,6 +45,9 @@ test.describe('Checkout', { tag: '@checkout' }, () => {
     await cartPage.checkout();
 
     // Same customer, but without a first name
+    // ... is a spread operator, so it creates an object with the first element
+    // being all the customer info, and the second element an empty firstName
+    // so it overwrites that one property.
     await checkoutPage.fillCustomerInfo({ ...customers.ada, firstName: '' });
 
     await expect(checkoutPage.errorMessage).toContainText('First Name is required');

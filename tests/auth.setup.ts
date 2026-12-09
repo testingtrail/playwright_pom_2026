@@ -11,5 +11,7 @@ setup('log in as standard_user', async ({ page, loginPage }) => {
   await loginPage.login(user.username, user.password);
   await expect(page).toHaveURL('/inventory.html');
 
+  // it saves in the path 'playwright/.auth/standard_user.json
+  // which is in the fixture, Playwright creates that file on every run
   await page.context().storageState({ path: STANDARD_USER_STATE });
 });

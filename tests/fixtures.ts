@@ -34,4 +34,9 @@ export const test = base.extend<Pages>({
   },
 });
 
+// it is just to have both test and expect in one pla
+// instead of having in the spec files
+// import { test } from './fixtures';
+// import { expect } from '@playwright/test';
+// we use just one import import { test, expect, STANDARD_USER_STATE } from './fixtures';
 export { expect };

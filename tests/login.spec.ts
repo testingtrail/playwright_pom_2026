@@ -14,6 +14,9 @@ test.describe('Login', { tag: '@login' }, () => {
     await loginPage.goto();
   });
 
+  // this: page, context, loginPage, inventoryPage comes from the
+  // fixture file here export const test = base.extend<Pages> where we can export
+  // all page objects as part of Playwright test
   test('customer logs in with valid credentials', { tag: '@smoke' }, async ({ page, context, loginPage, inventoryPage }) => {
     const user = users.standard_user;
 
@@ -46,6 +49,7 @@ test.describe('Login', { tag: '@login' }, () => {
 
     await expect(page).toHaveURL('/');
     await expect(loginPage.loginButton).toBeVisible();
+    // now check that the username is not in the cookies
     const cookies = await context.cookies();
     expect(cookies.find((c) => c.name === 'session-username')).toBeUndefined();
   });
