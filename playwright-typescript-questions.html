@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playwright and TypeScript: 30 Interview Questions</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1b; --muted: #5f5f5a; --border: #e2e2dc;
+    --accent: #1f6feb; --accent-soft: #e7f0ff; --tricky: #b3261e; --tricky-soft: #fdecea;
+    --code-bg: #f1f1ee; --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414; --surface: #1d1d1d; --text: #ececec; --muted: #a3a3a3; --border: #2f2f2f;
+      --accent: #6ea8ff; --accent-soft: #1b2a44; --tricky: #ff8a80; --tricky-soft: #3a1f1d;
+      --code-bg: #262626;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 6px; line-height: 1.25; }
+  .lead { color: var(--muted); margin: 0 0 28px; }
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  input[type="search"] { flex: 1 1 260px; padding: 9px 12px; font: inherit; border: 1px solid var(--border);
+    border-radius: 8px; background: var(--surface); color: var(--text); }
+  button { font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text); cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.tricky-toggle[aria-pressed="true"] { background: var(--tricky); border-color: var(--tricky); }
+  .count { color: var(--muted); font-size: .9rem; margin-left: auto; }
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 14px 16px; list-style: none; display: flex; gap: 12px; align-items: baseline; }
+  summary::-webkit-details-marker { display: none; }
+  summary .num { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 2ch; }
+  summary .q { font-weight: 600; flex: 1; }
+  .tags { display: flex; gap: 6px; flex-shrink: 0; }
+  .tag { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .tag.tricky { background: var(--tricky-soft); color: var(--tricky); }
+  .answer { padding: 0 16px 16px 48px; }
+  .answer p { margin: 0 0 10px; }
+  .answer ul, .answer ol { margin: 0 0 10px; padding-left: 20px; }
+  .tip { border-left: 3px solid var(--accent); padding: 6px 12px; background: var(--accent-soft); border-radius: 0 6px 6px 0; font-size: .95rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 0 0 10px; }
+  pre code { background: none; padding: 0; font-size: .85rem; line-height: 1.5; }
+  .empty { display: none; color: var(--muted); text-align: center; padding: 30px; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 30px; }
+  @media (max-width: 600px) { .answer { padding-left: 16px; } summary { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Playwright and TypeScript: 30 interview questions</h1>
+  <p class="lead">Common and tricky questions asked of QA engineers about Playwright, TypeScript and test strategy, plus the three coding challenges that come up most often in live interviews. Answers are short, interview-ready and refer to this project's files where useful. Questions tagged <span class="tag tricky">Tricky</span> are the ones that often catch candidates out.</p>
+
+  <div class="toolbar">
+    <div class="row">
+      <input type="search" id="search" placeholder="Search questions and answers…" aria-label="Search">
+      <button id="expand">Expand all</button>
+      <button id="collapse">Collapse all</button>
+    </div>
+    <div class="row" id="filters">
+      <button data-cat="all" aria-pressed="true">All</button>
+      <button data-cat="playwright" aria-pressed="false">Playwright</button>
+      <button data-cat="ts" aria-pressed="false">TypeScript</button>
+      <button data-cat="strategy" aria-pressed="false">QA strategy &amp; CI</button>
+      <button data-cat="code" aria-pressed="false">Coding challenges</button>
+      <button class="tricky-toggle" id="trickyOnly" aria-pressed="false">Tricky only</button>
+      <span class="count" id="count"></span>
+    </div>
+  </div>
+
+  <div id="list">
+
+<!-- ===================== PLAYWRIGHT ===================== -->
+<details data-cat="playwright">
+  <summary><span class="num">1</span><span class="q">How is Playwright different from Cypress and Selenium?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+    <p>Selenium drives the browser from outside through the WebDriver protocol. Cypress runs <em>inside</em> the browser next to the app. Playwright runs in Node and controls the browser from outside over a fast, persistent connection (CDP for Chromium, and Playwright's own patched protocols for Firefox and WebKit).</p>
+    <ul>
+      <li><strong>Browsers:</strong> Chromium, Firefox and WebKit (Safari's engine) with one API. Real Chrome and Edge through <code>channel</code>.</li>
+      <li><strong>Languages:</strong> TypeScript/JavaScript, Python, Java, .NET.</li>
+      <li><strong>Model:</strong> real <code>async/await</code> instead of a command queue. Multiple tabs, multiple origins, iframes and multiple users in one test are all supported.</li>
+      <li><strong>Built in:</strong> test runner, parallel workers, sharding, fixtures, auto-waiting, web-first assertions, trace viewer, UI mode, codegen, API testing.</li>
+    </ul>
+    <p class="tip">Good answer: "I choose the tool by context. Playwright fits when I need cross-browser coverage, multi-tab or multi-user flows and fast parallel CI. Cypress is still fine for a JS team that values its interactive runner. Selenium fits when the organisation is invested in Java or a Grid."</p>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">2</span><span class="q">What is auto-waiting? Why is <code>page.waitForTimeout(3000)</code> a bad practice?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Before an action, Playwright runs <strong>actionability checks</strong> and waits until they pass: the element is attached, visible, stable (not animating), receives events (not covered) and enabled (and editable for <code>fill</code>). Web-first assertions retry too. So most explicit waits are unnecessary.</p>
+    <p>A fixed sleep is either <strong>too long</strong> (a slow suite) or <strong>too short</strong> (a flaky test on a slow CI machine). It hides the real condition you are waiting for.</p>
+<pre><code>// ❌ hope it's ready in 3 s
+await page.waitForTimeout(3000);
+
+// ✅ wait for the real condition
+await expect(page.getByTestId('title')).toHaveText('Products');
+await page.waitForResponse((r) =&gt; r.url().includes('/api/cart') &amp;&amp; r.ok());</code></pre>
+    <p class="tip">The Playwright docs say <code>waitForTimeout</code> is for debugging only. This project has no fixed waits at all.</p>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">3</span><span class="q">Which locators do you prefer? What is a "strict mode violation"?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Prefer locators that reflect how the user, or the test contract, sees the page:</p>
+    <ul>
+      <li><code>getByRole('button', { name: 'Open Menu' })</code>: user-facing and checks accessibility for free.</li>
+      <li><code>getByLabel</code>, <code>getByPlaceholder</code>, <code>getByText</code> for forms and content.</li>
+      <li><code>getByTestId('login-button')</code>: a stable contract with developers. This project sets <code>testIdAttribute: 'data-test'</code> in <code>playwright.config.ts</code> because SauceDemo uses <code>data-test</code>.</li>
+      <li>CSS and XPath only as a last resort: they break when the markup changes.</li>
+    </ul>
+    <p><strong>Strictness:</strong> an action on a locator that matches <em>more than one</em> element throws a strict mode violation instead of silently clicking the first one. Fix it by narrowing the locator, not with <code>.first()</code> by reflex:</p>
+<pre><code>// matches 6 buttons → strict mode violation
+await page.getByRole('button', { name: 'Add to cart' }).click();
+
+// ✅ scope to the right card (InventoryPage.addProduct)
+await page.getByTestId('inventory-item')
+  .filter({ hasText: 'Sauce Labs Backpack' })
+  .getByRole('button', { name: 'Add to cart' })
+  .click();</code></pre>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">4</span><span class="q">Why is <code>expect(await title.textContent()).toBe('Products')</code> worse than <code>await expect(title).toHaveText('Products')</code>?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>The first reads the text <strong>once</strong>, right now. If the page has not rendered yet, the test fails: it is flaky. The second is a <strong>web-first assertion</strong>: it re-queries the element and retries until the text matches or the expect timeout (5 s by default) runs out.</p>
+    <ul>
+      <li>Web-first (async, retrying): <code>toHaveText</code>, <code>toContainText</code>, <code>toBeVisible</code>, <code>toBeHidden</code>, <code>toHaveCount</code>, <code>toHaveURL</code>, <code>toHaveValue</code>.</li>
+      <li>Generic (sync, no retry): <code>toBe</code>, <code>toEqual</code>, <code>toContain</code>. Use them for plain values you already have, such as a cookie list.</li>
+      <li>Need to retry custom logic? <code>await expect.poll(() =&gt; getOrderStatus()).toBe('SHIPPED')</code> or <code>await expect(async () =&gt; { ... }).toPass()</code>.</li>
+    </ul>
+    <p class="tip">Rule of thumb: if you <code>await</code> inside <code>expect(...)</code>, you probably lost the retry.</p>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">5</span><span class="q">What happens if you forget an <code>await</code> in a Playwright test?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>The call returns a pending Promise and the test moves on immediately. Typical symptoms:</p>
+    <ul>
+      <li>A missing <code>await</code> on an assertion: the test <strong>passes even though the assertion would fail</strong> (it finishes before the assertion settles).</li>
+      <li>A missing <code>await</code> on an action: the next step runs too early, giving random failures, or an error appears after the test has ended ("Target page, context or browser has been closed").</li>
+    </ul>
+    <p>Prevention: the <code>@typescript-eslint/no-floating-promises</code> lint rule (or <code>eslint-plugin-playwright</code>'s <code>missing-playwright-await</code>) flags these at review time.</p>
+  </div>
+</details>
+
+<details data-cat="playwright">
+  <summary><span class="num">6</span><span class="q">What are fixtures in Playwright? How does this project use them?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+    <p>A fixture is something a test <em>asks for</em> by name in its arguments. Playwright creates it before the test and tears it down after. Built-in fixtures include <code>page</code>, <code>context</code>, <code>browser</code>, <code>request</code> and <code>browserName</code>.</p>
+    <p>You add your own with <code>test.extend</code>. <code>tests/fixtures.ts</code> exposes one fixture per page object:</p>
+<pre><code>export const test = base.extend&lt;Pages&gt;({
+  loginPage: async ({ page }, use) =&gt; {
+    await use(new LoginPage(page)); // code after use() is the teardown
+  },
+});
+
+test('valid login', async ({ loginPage }) =&gt; { ... });</code></pre>
+    <ul>
+      <li>Fixtures are <strong>lazy</strong>: only the ones a test asks for are created.</li>
+      <li>Scope: <code>test</code> (default, fresh per test) or <code>{ scope: 'worker' }</code> (shared by all tests in one worker process, e.g. a DB connection).</li>
+      <li>Compared with <code>beforeEach</code>, fixtures are reusable across files, composable and keep setup and teardown together.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="playwright">
+  <summary><span class="num">7</span><span class="q">How do you avoid logging in through the UI in every test?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+    <p>Log in once and reuse the browser state. This project uses a <strong>setup project</strong>:</p>
+    <ol>
+      <li><code>tests/auth.setup.ts</code> logs in through the UI and calls <code>page.context().storageState({ path })</code>, which saves cookies and localStorage to <code>playwright/.auth/standard_user.json</code> (git-ignored).</li>
+      <li>In <code>playwright.config.ts</code> the <code>chromium</code> project has <code>dependencies: ['setup']</code>, so setup always runs first, even with <code>--grep</code>.</li>
+      <li><code>checkout.spec.ts</code> calls <code>test.use({ storageState: STANDARD_USER_STATE })</code> and starts already logged in.</li>
+    </ol>
+    <p>The login form itself is still tested directly in <code>login.spec.ts</code>, which does <em>not</em> load the saved state.</p>
+    <p class="tip">Even faster: log in through the API with the <code>request</code> fixture and save its storage state. Different roles get different files (admin.json, customer.json).</p>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">8</span><span class="q">Browser vs BrowserContext vs Page: what's the difference, and how does it give test isolation?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Browser</strong>: one launched browser process (expensive, shared by a worker).</li>
+      <li><strong>BrowserContext</strong>: an isolated, incognito-like profile with its own cookies, storage and cache. Cheap to create (milliseconds).</li>
+      <li><strong>Page</strong>: one tab inside a context.</li>
+    </ul>
+    <p>Every test gets a <strong>new context</strong>, so no cookie or cart from one test leaks into the next. That is why the checkout tests in this project can each add products without cleaning up: each starts with an empty cart.</p>
+    <p class="tip">Multi-user scenario (chat, approvals): create two contexts in one test, e.g. <code>const admin = await browser.newContext({ storageState: 'admin.json' })</code>, and drive both.</p>
+  </div>
+</details>
+
+<details data-cat="playwright">
+  <summary><span class="num">9</span><span class="q">How do you mock the network or test an API with Playwright?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+<pre><code>// Stub a response (edge cases that are hard to create for real)
+await page.route('**/api/products', (route) =&gt;
+  route.fulfill({ status: 500, json: { error: 'down' } }));
+
+// Wait for a real call triggered by a click (start waiting BEFORE the click)
+const response = page.waitForResponse('**/api/checkout');
+await page.getByTestId('finish').click();
+expect((await response).status()).toBe(200);
+
+// Pure API test, no browser: the request fixture
+const res = await request.post('/api/users', { data: { name: 'Ada' } });
+await expect(res).toBeOK();</code></pre>
+    <ul>
+      <li>Stub to test error states and to remove dependence on unstable third parties.</li>
+      <li>Keep at least one end-to-end path unstubbed, or you are only testing your mocks.</li>
+      <li><code>page.routeFromHAR</code> replays a recorded session. <code>page.clock</code> controls time (timers, dates).</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="playwright" data-tricky>
+  <summary><span class="num">10</span><span class="q">How do you handle a new tab, a popup, an iframe or a file download?</span><span class="tags"><span class="tag">Playwright</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>The trap is the order: <strong>start waiting for the event before</strong> the click that causes it, otherwise you can miss it.</p>
+<pre><code>// New tab / popup
+const popupPromise = page.waitForEvent('popup');
+await page.getByRole('link', { name: 'Terms' }).click();
+const popup = await popupPromise;
+await expect(popup).toHaveTitle(/Terms/);
+
+// iframe
+await page.frameLocator('#payment').getByLabel('Card number').fill('4242...');
+
+// Download
+const downloadPromise = page.waitForEvent('download');
+await page.getByRole('button', { name: 'Export' }).click();
+const download = await downloadPromise;
+await download.saveAs('test-results/' + download.suggestedFilename());</code></pre>
+    <p>Native dialogs are handled with <code>page.on('dialog', (d) =&gt; d.accept())</code>. Different origins need nothing special, unlike Cypress's <code>cy.origin()</code>.</p>
+  </div>
+</details>
+
+<details data-cat="playwright">
+  <summary><span class="num">11</span><span class="q">A test fails only in CI. How do you debug it?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Trace viewer first.</strong> This project uses <code>trace: 'on-first-retry'</code>. Download the <code>test-results</code> artifact and open it with <code>npx playwright show-trace trace.zip</code> (or trace.playwright.dev): DOM snapshots before and after every action, console, network, source.</li>
+      <li>Read the HTML report: error, screenshot, retries. A test that passed on retry is reported as <em>flaky</em>.</li>
+      <li>Reproduce CI conditions locally: <code>CI=1 npx playwright test</code>, the same browser, <code>--workers=4</code> to expose shared-state bugs, <code>--repeat-each=20</code> to expose timing bugs.</li>
+      <li>Locally step through with <code>--debug</code> (Inspector) or <code>--ui</code> (watch mode with time travel).</li>
+      <li>Usual root causes: shared test data between parallel workers, a missing <code>await</code>, an assertion without retry, environment differences (timezone, viewport, locale, slower machine).</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="playwright">
+  <summary><span class="num">12</span><span class="q">How do you organise and select tests: tags, annotations, projects, parallelism and sharding?</span><span class="tags"><span class="tag">Playwright</span></span></summary>
+  <div class="answer">
+<pre><code>test.describe('Checkout', { tag: '@checkout' }, () =&gt; {
+  test('completes a purchase', { tag: '@smoke' }, async ({ page }) =&gt; { ... });
+});</code></pre>
+    <ul>
+      <li><strong>Tags</strong>: <code>npm run test:smoke</code> runs <code>playwright test --grep @smoke</code>. Combine them with <code>--grep @checkout --grep-invert @negative</code>.</li>
+      <li><strong>Annotations</strong>: <code>test.skip(condition, reason)</code>, <code>test.fixme()</code> (known bug, do not run), <code>test.fail()</code> (expected to fail, alerts you when it starts passing), <code>test.slow()</code> (triples the timeout).</li>
+      <li><strong>Projects</strong>: the same tests with different settings (browsers, devices, base URLs) or roles such as this project's <code>setup</code>.</li>
+      <li><strong>Parallelism</strong>: files run in parallel worker processes. <code>fullyParallel: true</code> also parallelises tests inside a file. Use <code>test.describe.configure({ mode: 'serial' })</code> only when you have to.</li>
+      <li><strong>Sharding</strong>: <code>--shard=1/4</code> splits the suite across CI machines. Merge the results with the <code>blob</code> reporter and <code>npx playwright merge-reports</code>.</li>
+      <li>Fast feedback: <code>--last-failed</code> and <code>--only-changed</code>.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ===================== TYPESCRIPT ===================== -->
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">13</span><span class="q"><code>interface</code> vs <code>type</code>: when do you use each?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>For object shapes they are almost interchangeable. The differences:</p>
+    <ul>
+      <li><code>interface</code> can be <strong>reopened</strong> (declaration merging) and <code>extends</code> other interfaces. Good for object contracts and for augmenting library types.</li>
+      <li><code>type</code> can express <strong>anything</strong>: unions (<code>'@smoke' | '@regression'</code>), tuples, mapped and conditional types, primitives.</li>
+    </ul>
+<pre><code>interface CustomerInfo { firstName: string; lastName: string; postalCode: string }
+type Tag = '@smoke' | '@regression' | '@negative';
+type Pages = { loginPage: LoginPage; cartPage: CartPage };</code></pre>
+    <p class="tip">Good answer: "Interface for object shapes, type for unions and compositions. Most of all, be consistent across the codebase."</p>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">14</span><span class="q"><code>any</code> vs <code>unknown</code> vs <code>never</code></span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><code>any</code>: turns type checking <strong>off</strong>. Anything goes, so errors appear at runtime. Avoid it.</li>
+      <li><code>unknown</code>: "could be anything, so <strong>prove it</strong> before using it". You must narrow it first (<code>typeof</code>, <code>instanceof</code>, a type guard). Ideal for API responses and <code>JSON.parse</code> output.</li>
+      <li><code>never</code>: a value that <strong>cannot exist</strong>: a function that always throws, or the leftover of exhaustive checks.</li>
+    </ul>
+<pre><code>const body: unknown = await response.json();
+if (typeof body === 'object' &amp;&amp; body !== null &amp;&amp; 'id' in body) { /* narrowed */ }
+
+function assertNever(x: never): never { throw new Error('Unhandled: ' + x); }</code></pre>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">15</span><span class="q">Your Playwright tests pass, but the code has TypeScript errors. How is that possible?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Playwright <strong>transpiles</strong> TypeScript on the fly: it strips the types and runs the JavaScript. It never type-checks. A type error only fails the run if it also causes a runtime error.</p>
+    <p>That is why this project has <code>npm run typecheck</code> (<code>tsc --noEmit</code>) and why CI runs it <strong>before</strong> the tests: a type error fails the build fast, before any browser starts.</p>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">16</span><span class="q">Explain <code>abstract</code>, <code>protected</code>, <code>private</code>, <code>readonly</code> and parameter properties using your page objects</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+<pre><code>export abstract class BasePage {
+  protected abstract readonly path: string;   // every subclass MUST define it
+  readonly title: Locator;                    // public, cannot be reassigned
+  constructor(protected readonly page: Page) { // parameter property: declares + assigns this.page
+    this.title = page.getByTestId('title');
+  }
+}
+export class CartPage extends BasePage {
+  protected readonly path = '/cart.html';
+}</code></pre>
+    <ul>
+      <li><code>abstract</code> class: cannot be instantiated (<code>new BasePage()</code> is a compile error). <code>abstract</code> member: subclasses must implement it.</li>
+      <li><code>protected</code>: visible in the class and its subclasses, not in tests. <code>private</code>: only in that class. <code>public</code> is the default.</li>
+      <li><code>readonly</code>: assigned once (declaration or constructor).</li>
+      <li>These are <strong>compile-time</strong> checks only. At runtime JavaScript does not enforce them (use <code>#field</code> for true runtime privacy).</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">17</span><span class="q">What are generics? Give a test-automation example. Which utility types do you use?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+    <p>Generics are <strong>type parameters</strong>: you write the code once and keep full type safety for each type you use it with.</p>
+<pre><code>// this project: tell test.extend which fixtures exist and their types
+export const test = base.extend&lt;Pages&gt;({ ... });
+
+// a typed API helper
+async function getJson&lt;T&gt;(request: APIRequestContext, url: string): Promise&lt;T&gt; {
+  const res = await request.get(url);
+  return (await res.json()) as T;
+}
+const user = await getJson&lt;User&gt;(request, '/api/users/1'); // user is a User</code></pre>
+    <p>Useful utility types:</p>
+    <ul>
+      <li><code>Partial&lt;T&gt;</code>: all fields optional (overrides for test-data builders).</li>
+      <li><code>Pick&lt;T, K&gt;</code> / <code>Omit&lt;T, K&gt;</code>: subset of fields, e.g. <code>Omit&lt;User, 'id'&gt;</code> for a create payload.</li>
+      <li><code>Record&lt;K, V&gt;</code>: dictionary, e.g. users keyed by name.</li>
+      <li><code>ReturnType&lt;typeof fn&gt;</code>, <code>Awaited&lt;T&gt;</code>, <code>Readonly&lt;T&gt;</code>.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">18</span><span class="q">What's wrong with <code>products.forEach(async (p) =&gt; await inventoryPage.addProduct(p))</code>?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p><code>forEach</code> ignores the Promises its callback returns. It starts every <code>addProduct</code> call at the same time and returns at once, so the test continues before the products are added, and the clicks race each other on the same page.</p>
+<pre><code>// ✅ sequential, in order: for...of
+for (const p of products) {
+  await inventoryPage.addProduct(p);
+}
+
+// ✅ truly independent work in parallel (e.g. API calls), not UI clicks on one page
+const users = await Promise.all(ids.map((id) =&gt; request.get(`/api/users/${id}`)));</code></pre>
+    <p class="tip">Follow-up: <code>Promise.all</code> rejects as soon as one promise fails. <code>Promise.allSettled</code> waits for all of them and reports each result.</p>
+  </div>
+</details>
+
+<details data-cat="ts" data-tricky>
+  <summary><span class="num">19</span><span class="q">Optional chaining, <code>??</code> vs <code>||</code>, the non-null assertion <code>!</code> and <code>as</code>: what are the traps?</span><span class="tags"><span class="tag">TypeScript</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><code>a?.b</code>: returns <code>undefined</code> instead of throwing when <code>a</code> is null or undefined. Used in <code>login.spec.ts</code>: <code>cookies.find(...)?.value</code>.</li>
+      <li><code>??</code> only falls back on <code>null</code>/<code>undefined</code>. <code>||</code> also falls back on <code>0</code>, <code>''</code> and <code>false</code>: <code>count || 10</code> turns a real <code>0</code> into <code>10</code>, while <code>count ?? 10</code> keeps the <code>0</code>.</li>
+      <li><code>value!</code> and <code>value as User</code> <strong>silence the compiler</strong> without checking anything at runtime. If you are wrong you get a crash later, far from the cause. Prefer a real check, or an assertion that fails with a clear message: <code>expect(user).toBeDefined()</code>.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="ts">
+  <summary><span class="num">20</span><span class="q">Union and literal types, narrowing, <code>as const</code> and <code>satisfies</code>: how do they help in tests?</span><span class="tags"><span class="tag">TypeScript</span></span></summary>
+  <div class="answer">
+<pre><code>type UserKey = 'standard_user' | 'locked_out_user'; // a typo is a compile error
+
+const rejectedLogins = [
+  { reason: 'locked out', username: 'locked_out_user', error: 'locked out' },
+] as const;                         // readonly, literal types instead of string
+
+const config = {
+  baseURL: 'https://www.saucedemo.com',
+  retries: 2,
+} satisfies Partial&lt;PlaywrightTestConfig&gt;; // checked against the type, keeps exact inference
+
+function describe(r: string | number) {
+  if (typeof r === 'string') return r.toUpperCase(); // narrowed to string
+  return r.toFixed(2);                               // narrowed to number
+}</code></pre>
+    <p>Union-of-literals types are usually preferred to <code>enum</code>: no runtime code, and they work directly with JSON data.</p>
+  </div>
+</details>
+
+<!-- ===================== QA STRATEGY & CI ===================== -->
+<details data-cat="strategy">
+  <summary><span class="num">21</span><span class="q">Explain the testing pyramid. What should <em>not</em> be tested with E2E?</span><span class="tags"><span class="tag">QA strategy</span></span></summary>
+  <div class="answer">
+    <p>Many fast, cheap <strong>unit</strong> tests at the base, fewer <strong>integration/API/component</strong> tests in the middle, and a small number of <strong>E2E</strong> tests at the top. Higher levels give more confidence per test but are slower, more brittle and harder to debug.</p>
+    <ul>
+      <li>E2E: critical user journeys (log in, buy, pay), the <code>@smoke</code> tests in this project.</li>
+      <li>Not E2E: every validation combination, calculation rules, error-code mapping, layouts in every viewport. Push those down to unit, API or component tests.</li>
+    </ul>
+    <p class="tip">Mention the "testing trophy" (more integration tests) and that the right shape depends on the system's risks and architecture.</p>
+  </div>
+</details>
+
+<details data-cat="strategy" data-tricky>
+  <summary><span class="num">22</span><span class="q">Is the Page Object Model still a best practice with Playwright? Isn't it replaced by fixtures?</span><span class="tags"><span class="tag">QA strategy</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>They solve different problems and work best <strong>together</strong>:</p>
+    <ul>
+      <li><strong>Page objects</strong> hold <em>how</em> to interact with a page: locators and intent-level actions (<code>login()</code>, <code>addProduct()</code>). One place to fix when the UI changes.</li>
+      <li><strong>Fixtures</strong> handle <em>lifecycle</em>: creating page objects, logging in, seeding and cleaning data.</li>
+    </ul>
+    <p>Keep POM healthy: no assertions inside page objects (the tests assert), no deep inheritance trees, and small "component objects" (header, cart badge) for widgets shared by many pages. Avoid a page object that wraps every Playwright call one-to-one: it adds a layer without adding meaning.</p>
+  </div>
+</details>
+
+<details data-cat="strategy" data-tricky>
+  <summary><span class="num">23</span><span class="q">What is test isolation? How do you manage test data with parallel tests?</span><span class="tags"><span class="tag">QA strategy</span><span class="tag tricky">Tricky</span></span></summary>
+  <div class="answer">
+    <p>Each test must set up its own state and be able to run <strong>alone, in any order, in parallel</strong>. A test that depends on another one's leftovers fails when it runs alone, when the order changes, or when they run on different workers.</p>
+    <ul>
+      <li>Static data (users, customers) in versioned files: <code>test-data/*.json</code> here. Real secrets come from CI secrets or environment variables.</li>
+      <li>Dynamic data created through the <strong>API</strong> in a fixture or <code>beforeEach</code>, with unique values (<code>`order-${Date.now()}-${testInfo.workerIndex}`</code>) so parallel workers never collide.</li>
+      <li>Clean up in fixture teardown, or use disposable environments.</li>
+      <li>Never create data through the UI unless the UI is the thing under test.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">24</span><span class="q">How do you handle flaky tests across a team?</span><span class="tags"><span class="tag">QA strategy</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Detect</strong>: retries in CI only (<code>retries: isCI ? 2 : 0</code>). Playwright marks a test that passes on retry as <em>flaky</em> in the report, so flakiness is visible, not hidden.</li>
+      <li><strong>Triage</strong>: open the trace, reproduce with <code>--repeat-each</code>, find the cause: missing <code>await</code>, non-retrying assertions, shared data, animations, test order, a real race condition in the app.</li>
+      <li><strong>Quarantine</strong> with an owner and a ticket (<code>test.fixme</code> plus a link), so the main pipeline stays trusted. Never leave it there indefinitely.</li>
+      <li><strong>Prevent</strong>: review rules (no fixed waits, web-first assertions, test-id or role locators, isolated data), lint rules, and pairing with juniors on fixes.</li>
+    </ul>
+    <p class="tip">Key message: a flaky test is a bug, in the test or in the product. A red build that everyone ignores is worse than no test.</p>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">25</span><span class="q">How would you run Playwright in CI (GitHub Actions, Jenkins, Azure DevOps)?</span><span class="tags"><span class="tag">QA strategy</span></span></summary>
+  <div class="answer">
+    <p>The steps are the same on any CI server. <code>.github/workflows/e2e.yml</code> in this project:</p>
+    <ol>
+      <li>Check out the code and set up Node from <code>.nvmrc</code> with an npm cache.</li>
+      <li><code>npm ci</code>, then <code>npm run typecheck</code> (fail fast).</li>
+      <li><code>npx playwright install --with-deps chromium</code>: browser plus Linux system libraries.</li>
+      <li><code>npm test</code>. CI=true turns on retries and <code>forbidOnly</code>.</li>
+      <li>Upload <code>playwright-report/</code> always, and <code>test-results/</code> (traces, screenshots) on failure.</li>
+    </ol>
+    <ul>
+      <li>Jenkins or Azure: the same commands, or run inside the official <code>mcr.microsoft.com/playwright</code> Docker image with the tag matching your <code>@playwright/test</code> version, so browsers come preinstalled.</li>
+      <li>Scale with <code>--shard</code> across a job matrix. Run <code>@smoke</code> on every pull request and the full regression on merge or nightly.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">26</span><span class="q">How do you cover security and performance when your automation is Playwright?</span><span class="tags"><span class="tag">QA strategy</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Security in functional tests</strong>: negative auth cases (locked user, wrong password, as in <code>login.spec.ts</code>), access to pages without a session, role permissions with separate storage states, session cookie removed on logout, no secrets in the repository.</li>
+      <li><strong>Dedicated tools</strong>: OWASP ZAP or Burp for scanning (ZAP can proxy Playwright traffic), dependency scanning (<code>npm audit</code>, Dependabot), SAST in the pipeline.</li>
+      <li><strong>Performance</strong>: k6, JMeter or Gatling for load. Lighthouse CI for front-end metrics. Playwright can still catch regressions such as "the search API responds in under 1 s" with <code>waitForResponse</code> timings.</li>
+      <li><strong>Accessibility</strong>: <code>@axe-core/playwright</code> scans pages inside the same tests. Role locators already push towards accessible markup.</li>
+    </ul>
+  </div>
+</details>
+
+<details data-cat="strategy">
+  <summary><span class="num">27</span><span class="q">You are reviewing a teammate's test pull request. What do you look for?</span><span class="tags"><span class="tag">QA strategy</span></span></summary>
+  <div class="answer">
+    <ul>
+      <li><strong>Value</strong>: does it test a real risk, at the right level of the pyramid? Is it a duplicate of an existing test?</li>
+      <li><strong>Readability</strong>: a name that states the expected behaviour, arrange/act/assert structure, intent-level page-object calls, <code>test.step</code> for long flows.</li>
+      <li><strong>Reliability</strong>: every action and assertion awaited, web-first assertions, no fixed waits, role or test-id locators, isolated data, works with <code>--repeat-each</code>.</li>
+      <li><strong>Conventions</strong>: assertions in tests and not in page objects, data in <code>test-data/</code>, the right tags, no <code>test.only</code>.</li>
+      <li><strong>Mentoring tone</strong>: explain the <em>why</em>, link to the conventions (this README), suggest rather than rewrite, and praise good patterns so they spread.</li>
+    </ul>
+  </div>
+</details>
+
+<!-- ===================== CODING CHALLENGES ===================== -->
+<details data-cat="code">
+  <summary><span class="num">28</span><span class="q">Write a function that checks whether a string is a palindrome (ignore case, spaces and punctuation)</span><span class="tags"><span class="tag">Coding challenge</span></span></summary>
+  <div class="answer">
+<pre><code>// Version 1: clean, then compare with the reverse. O(n) time, O(n) memory.
+function isPalindrome(text: string): boolean {
+  const clean = text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  return clean === [...clean].reverse().join('');
+}
+
+// Version 2: two pointers, no reversed copy. O(n) time.
+function isPalindromeTwoPointers(text: string): boolean {
+  const clean = text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  let left = 0;
+  let right = clean.length - 1;
+  while (left &lt; right) {
+    if (clean[left] !== clean[right]) return false;
+    left++;
+    right--;
+  }
+  return true;
+}
+
+isPalindrome('A man, a plan, a canal: Panama'); // true
+isPalindrome('Playwright');                     // false
+isPalindrome('');                               // true (edge case: say it out loud)</code></pre>
+    <p class="tip">Show the QA mindset: list your test cases before coding (empty string, one character, even and odd length, mixed case, punctuation, numbers, accented letters).</p>
+  </div>
+</details>
+
+<details data-cat="code">
+  <summary><span class="num">29</span><span class="q">Check whether two words are anagrams, and find the first non-repeating character</span><span class="tags"><span class="tag">Coding challenge</span></span></summary>
+  <div class="answer">
+    <p>Both are solved with a <strong>character count</strong> in a <code>Map</code>, O(n).</p>
+<pre><code>function countChars(text: string): Map&lt;string, number&gt; {
+  const counts = new Map&lt;string, number&gt;();
+  for (const char of text) {
+    counts.set(char, (counts.get(char) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function isAnagram(a: string, b: string): boolean {
+  const clean = (s: string) =&gt; s.toLowerCase().replace(/\s/g, '');
+  const [x, y] = [clean(a), clean(b)];
+  if (x.length !== y.length) return false;
+  const counts = countChars(x);
+  for (const char of y) {
+    const left = (counts.get(char) ?? 0) - 1;
+    if (left &lt; 0) return false;
+    counts.set(char, left);
+  }
+  return true;
+}
+
+function firstUniqueChar(text: string): string | null {
+  const counts = countChars(text);
+  for (const char of text) {
+    if (counts.get(char) === 1) return char;
+  }
+  return null;
+}
+
+isAnagram('Listen', 'Silent'); // true
+firstUniqueChar('swiss');      // 'w'
+firstUniqueChar('aabb');       // null</code></pre>
+    <p class="tip">The one-liner <code>[...a].sort().join('') === [...b].sort().join('')</code> also works for anagrams. Mention that it is O(n log n) and that the Map version is O(n).</p>
+  </div>
+</details>
+
+<details data-cat="code">
+  <summary><span class="num">30</span><span class="q">Remove duplicates from an array, and return the values that appear more than once</span><span class="tags"><span class="tag">Coding challenge</span></span></summary>
+  <div class="answer">
+<pre><code>// Unique values, keeping the original order. Generic: works for any type.
+function unique&lt;T&gt;(items: T[]): T[] {
+  return [...new Set(items)];
+}
+
+// Values that appear more than once, each reported once. O(n).
+function duplicates&lt;T&gt;(items: T[]): T[] {
+  const seen = new Set&lt;T&gt;();
+  const dupes = new Set&lt;T&gt;();
+  for (const item of items) {
+    if (seen.has(item)) dupes.add(item);
+    else seen.add(item);
+  }
+  return [...dupes];
+}
+
+unique([3, 1, 3, 2, 1]);                 // [3, 1, 2]
+duplicates(['a', 'b', 'a', 'c', 'b']);   // ['a', 'b']
+
+// QA use: assert a product list has no duplicate names
+const names = await page.getByTestId('inventory-item-name').allTextContents();
+expect(duplicates(names)).toEqual([]);</code></pre>
+    <p class="tip">Trap: a <code>Set</code> compares objects by <em>reference</em>, so <code>unique([{ id: 1 }, { id: 1 }])</code> keeps both. For objects, deduplicate by a key: <code>[...new Map(users.map((u) =&gt; [u.id, u])).values()]</code>.</p>
+  </div>
+</details>
+
+  </div>
+  <p class="empty" id="empty">No questions match your filters.</p>
+  <footer>Part of the <code>playwright_pom_2026</code> project · Playwright 1.65 · TypeScript 5.9</footer>
+</main>
+
+<script>
+  (function () {
+    var items = Array.prototype.slice.call(document.querySelectorAll('#list details'));
+    var search = document.getElementById('search');
+    var filterButtons = document.querySelectorAll('#filters button[data-cat]');
+    var trickyBtn = document.getElementById('trickyOnly');
+    var countEl = document.getElementById('count');
+    var emptyEl = document.getElementById('empty');
+    var category = 'all';
+    var trickyOnly = false;
+
+    function apply() {
+      var term = search.value.trim().toLowerCase();
+      var shown = 0;
+      items.forEach(function (el) {
+        var matchCat = category === 'all' || el.dataset.cat === category;
+        var matchTricky = !trickyOnly || el.hasAttribute('data-tricky');
+        var matchText = !term || el.textContent.toLowerCase().indexOf(term) !== -1;
+        var visible = matchCat && matchTricky && matchText;
+        el.hidden = !visible;
+        if (visible) shown++;
+      });
+      countEl.textContent = shown + ' of ' + items.length + ' questions';
+      emptyEl.style.display = shown ? 'none' : 'block';
+    }
+
+    filterButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        category = btn.dataset.cat;
+        filterButtons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btn)); });
+        apply();
+      });
+    });
+    trickyBtn.addEventListener('click', function () {
+      trickyOnly = !trickyOnly;
+      trickyBtn.setAttribute('aria-pressed', String(trickyOnly));
+      apply();
+    });
+    search.addEventListener('input', apply);
+    document.getElementById('expand').addEventListener('click', function () {
+      items.forEach(function (el) { if (!el.hidden) el.open = true; });
+    });
+    document.getElementById('collapse').addEventListener('click', function () {
+      items.forEach(function (el) { el.open = false; });
+    });
+    apply();
+  })();
+</script>
+</body>
+</html>
